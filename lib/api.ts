@@ -145,7 +145,9 @@ export function mapBackendIssue(raw: any): Issue {
     githubUrl: String(raw.issue_url || ""),
     updatedAt: String(raw.updated_at || ""),
     availability: String(raw.availability || "unknown"),
-    savedStatus: null,
+    savedStatus: ["interested", "attempted", "completed"].includes(raw.feedback_status)
+      ? raw.feedback_status
+      : null,
     category: categoryFor(language, labels),
   };
 }
