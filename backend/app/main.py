@@ -99,7 +99,9 @@ def update_profile_skills(username: str, payload: SkillsUpdateRequest, db: Sessi
                       "evidence_strength": 0.8, "confidence": 1.0,
                       "last_observed": skill.get("last_observed") or now})
         edited.append(skill)
-    record.payload["skills"] = edited
+    updated_payload = dict(record.payload or {})
+    updated_payload["skills"] = edited
+    record.payload = updated_payload
     db.add(record)
     db.commit()
     return {"username": username, "skills": edited}
