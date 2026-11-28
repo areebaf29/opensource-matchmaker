@@ -9,7 +9,7 @@ from app.main import (
     app, analyze_issue, classify_difficulty, score_issue, semantic_similarity,
     GitHubService, GITHUB_RESPONSE_CACHE, ProfileAnalyzeRequest, rank_issues, annotate_similar_issues,
 )
-from app.core.config import settings
+from app.core.config import settings, Settings
 
 def make_issue(**overrides):
     now = datetime.now(timezone.utc)
@@ -159,3 +159,10 @@ def test_swagger_and_required_api_routes_are_registered():
         ]
         for path in required:
             assert path in schema["paths"]
+
+
+def test_blank_weight_override_uses_documented_defaults():
+    configured = Settings(match_weights_json="")
+    weights = configured.match_weights
+    assert round(sum(weights.values()), 6) == 1.0
+    assert weights["skill_compatibility"] == .30
