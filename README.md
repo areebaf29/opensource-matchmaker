@@ -1,6 +1,6 @@
 # OpenSource Matchmaker
 
-A front-end prototype that helps a developer find open-source issues worth their time. You enter a GitHub username, set your skills and preferred difficulty, and the app shows a ranked list of issues, each with a match score, a score breakdown, an effort estimate and a status.
+A front-end prototype that helps a developer find open-source issues worth their time. You enter a GitHub username, set your skills and preferred difficulty, and the app shows a ranked list of open issues, each with a relevance score, score breakdown, and observed assignment/freshness status.
 
 ![Discover page: ranked issues with filters](docs/discover.png)
 
@@ -43,7 +43,7 @@ The `phase-2/backend-foundation` branch adds a FastAPI backend and connects the 
 
 ## Tech stack
 
-Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Recharts, lucide-react.
+Frontend: Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Recharts, lucide-react. Backend: Python 3.11+, FastAPI, Pydantic, SQLAlchemy, HTTPX, scikit-learn, Sentence Transformers, NumPy and Pandas.
 
 ## Run it
 
@@ -54,6 +54,8 @@ npm install
 npm run dev     # http://localhost:3000
 npm run build   # production build
 ```
+
+For the backend, follow [backend/README.md](backend/README.md). Copy `.env.local.example` to `.env.local` for the Next.js API base URL; configure any GitHub token only in `backend/.env`.
 
 Checked with `npm ci`, `tsc --noEmit` and `next build` on Node 22. The build succeeds and prerenders all pages.
 
