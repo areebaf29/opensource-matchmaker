@@ -27,11 +27,11 @@ All endpoints use `/api/v1`: POST `/profile/analyze`; GET `/profile/{username}`;
 
 Request/response examples and frontend mapping are in `../docs/API_CONTRACTS.md`.
 
-Run tests from `backend/` with `pytest -q`. The GitHub client supports `httpx.MockTransport` for deterministic integration tests. The initial profile scan is intentionally capped at 10 repositories by default to reduce unauthenticated rate-limit pressure; adjust `PROFILE_REPOSITORY_LIMIT` as needed.
+Run tests from `backend/` with `python -m pytest -q` (the included `pytest.ini` fixes the package import path). The GitHub client supports `httpx.MockTransport` for deterministic integration tests. The initial profile scan is intentionally capped at 10 repositories by default to reduce unauthenticated rate-limit pressure; adjust `PROFILE_REPOSITORY_LIMIT` as needed.
 
 ## Scoring & data integrity
 
-Initial normalized weights: skills 30%, semantic 25%, technology 15%, experience 10%, difficulty preference 10%, interest 10%. The breakdown shows raw signal scores; freshness/description and feedback adjustments are shown separately. Sentence Transformers runs lazily; TF-IDF cosine similarity is the fallback. These are relevance heuristics, not merge/completion probabilities.
+Initial normalized weights: skills 30%, semantic 25%, technology 15%, experience 10%, difficulty preference 10%, interest 10%. The breakdown shows raw signal scores; freshness/description and feedback adjustments are shown separately. TF-IDF cosine similarity is the default lightweight semantic signal. Sentence Transformers is optional: install `requirements-ml.txt` and set `ENABLE_EMBEDDINGS=true` to enable transformer embeddings. The optional ML dependency pulls in PyTorch and can be large. These are relevance heuristics, not merge/completion probabilities.
 
 GitHub's public REST endpoints do not provide a complete contribution calendar. This implementation samples public authored commits from a bounded set of repositories and labels the sample scope; it does not fabricate a contribution graph. An unassigned issue is not treated as guaranteed available. Old issues get a potentially-stale warning only after checking current open state and update time. Feedback is persisted and changes subsequent ranking for that issue; no trained learning-to-rank model is claimed.
 
