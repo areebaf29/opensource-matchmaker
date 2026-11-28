@@ -24,7 +24,7 @@ class Settings(BaseSettings):
         defaults = {"skill_compatibility": .30, "semantic_relevance": .25,
           "technology_compatibility": .15, "experience_compatibility": .10,
           "difficulty_preference": .10, "interest_compatibility": .10}
-        if not self.match_weights_json:
+        if not self.match_weights_json or not self.match_weights_json.strip():
             return defaults
         values = json.loads(self.match_weights_json)
         if set(values) != set(defaults) or any(float(v) < 0 for v in values.values()):
