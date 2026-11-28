@@ -339,11 +339,15 @@ export default function DiscoverPage() {
                     key={issue.id} 
                     issue={issue}
                     onSaveToggle={(id, saved) => {
-                      setIssuesList((prev) =>
-                        prev.map((i) =>
-                          i.id === id ? { ...i, savedStatus: saved ? "interested" : null } : i
-                        )
-                      );
+                      setIssuesList((prev) => {
+                        const updated = prev.map((item) =>
+                          item.id === id
+                            ? { ...item, savedStatus: saved ? "interested" as const : null }
+                            : item
+                        );
+                        window.sessionStorage.setItem("matchmaker.recommendations", JSON.stringify(updated));
+                        return updated;
+                      });
                       if (username) {
                         void recordFeedback(username, id, saved ? "interested" : "skipped").catch(() => {
                           setFeedbackError("The issue was updated locally, but feedback could not be saved to the backend.");
