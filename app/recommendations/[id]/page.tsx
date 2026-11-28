@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { 
   ArrowLeft, 
   ExternalLink, 
@@ -24,21 +24,80 @@ import { VikingNotchedCard } from "@/components/ui/VikingNotchedCard";
 import { VikingShieldBadge } from "@/components/ui/VikingShieldBadge";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { TechnicalCrosshair } from "@/components/ui/TechnicalCrosshair";
-import { mockIssues } from "@/lib/mockData";
+import { Issue } from "@/lib/types";
+import { getStoredUsername, getRecommendations, recordFeedback } from "@/lib/api";
 import { useToast } from "@/components/ui/Toast";
 
 export default function RecommendationExplanationPage() {
   const params = useParams();
-  const router = useRouter();
   const { toast } = useToast();
 
   const id = params?.id as string;
-  const issue = mockIssues.find((i) => i.id === id) || mockIssues[0];
-  const [isSaved, setIsSaved] = useState(issue.savedStatus !== null);
+  const [issue, setIssue] = useState<Issue | null>(null);
+  const [isSaved, setIsSaved] = useState(false);
+  const [isLoadingIssue, setIsLoadingIssue] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadIssue() {
+      setIsLoadingIssue(true);
+      try {
+        const cached = window.sessionStorage.getItem("matchmaker.recommendations");
+        const cachedItems: Issue[] = cached ? JSON.parse(cached) : [];
+        const cachedIssue = cachedItems.find((item) => item.id === id);
+
+        if (cachedIssue) {
+          if (!cancelled) setIssue(cachedIssue);
+          return;
+        }
+
+        const username = getStoredUsername();
+        if (!username) {
+          if (!cancelled) setIssue(null);
+          return;
+        }
+
+        const refreshedItems = await getRecommendations(username);
+        const refreshedIssue = refreshedItems.find((item) => item.id === id);
+        if (!cancelled) setIssue(refreshedIssue || null);
+      } catch {
+        if (!cancelled) setIssue(null);
+      } finally {
+        if (!cancelled) setIsLoadingIssue(false);
+      }
+    }
+
+    void loadIssue();
+    return () => { cancelled = true; };
+  }, [id]);
+
+  useEffect(() => {
+    setIsSaved(Boolean(issue?.savedStatus));
+  }, [issue]);
 
   const handleToggleSave = () => {
+    if (!issue) return;
     const nextSaved = !isSaved;
     setIsSaved(nextSaved);
+    try {
+      const cached = window.sessionStorage.getItem("matchmaker.recommendations");
+      const items: Issue[] = cached ? JSON.parse(cached) : [];
+      const updated = items.map((item) =>
+        item.id === issue.id
+          ? { ...item, savedStatus: nextSaved ? "interested" as const : null }
+          : item
+      );
+      window.sessionStorage.setItem("matchmaker.recommendations", JSON.stringify(updated));
+    } catch {
+      // Persisted backend feedback remains the source of truth if the session cache is unavailable.
+    }
+    const activeUsername = getStoredUsername();
+    if (activeUsername) {
+      void recordFeedback(activeUsername, issue.id, nextSaved ? "interested" : "skipped").catch(() => {
+        toast({ title: "Feedback Not Saved", description: "The backend could not store this issue preference.", type: "error" });
+      });
+    }
     toast({
       title: nextSaved ? "Saved to Workspace" : "Removed from Saved",
       description: `${issue.repository} #${issue.issueNumber} saved state updated.`,
@@ -46,9 +105,28 @@ export default function RecommendationExplanationPage() {
     });
   };
 
+  if (!issue) {
+    return (
+      <div className="flex-1 flex items-center justify-center bg-viking-dark p-8">
+        <div className="max-w-lg text-center space-y-4">
+          <h1 className="font-mono text-lg font-bold text-white uppercase">
+            {isLoadingIssue ? "Loading Live Issue Details" : "Issue Not Found"}
+          </h1>
+          <p className="text-sm text-gray-400">
+            {isLoadingIssue
+              ? "Checking the current recommendation results from the backend."
+              : "This issue is no longer in the current recommendation results. Return to Discover and refresh your matches."}
+          </p>
+          <Link href="/discover" className="inline-flex px-4 py-2 bg-viking-crimson text-white font-mono text-xs uppercase">Back to Discover</Link>
+        </div>
+      </div>
+    );
+  }
+
   const dimensions = [
     { label: "Skill Compatibility", score: issue.breakdown.skillCompatibility, color: "text-emerald-400", bg: "bg-emerald-400" },
     { label: "Technology Compatibility", score: issue.breakdown.technologyCompatibility, color: "text-viking-steel", bg: "bg-viking-steel" },
+    { label: "Semantic Relevance", score: issue.breakdown.semanticRelevance || 0, color: "text-viking-crimson", bg: "bg-viking-crimson" },
     { label: "Experience Compatibility", score: issue.breakdown.experienceCompatibility, color: "text-viking-amber", bg: "bg-viking-amber" },
     { label: "Difficulty Alignment", score: issue.breakdown.difficultyCompatibility, color: "text-white", bg: "bg-white" },
     { label: "Interest Compatibility", score: issue.breakdown.interestCompatibility, color: "text-viking-crimson", bg: "bg-viking-crimson" },
@@ -112,8 +190,14 @@ export default function RecommendationExplanationPage() {
                   #{issue.issueNumber}
                 </span>
                 <StatusPill
-                  label={issue.isAssigned ? "ASSIGNED" : "AVAILABLE"}
-                  variant={issue.isAssigned ? "warning" : "success"}
+                  label={
+                    issue.isAssigned
+                      ? "ASSIGNED"
+                      : issue.availability === "potentially_stale"
+                        ? "POTENTIALLY STALE"
+                        : "UNASSIGNED — VERIFY"
+                  }
+                  variant="warning"
                   size="sm"
                 />
                 <span className="font-mono text-xs text-gray-500">
@@ -147,7 +231,7 @@ export default function RecommendationExplanationPage() {
                 {issue.matchScore}%
               </div>
               <span className="font-mono text-[9px] text-emerald-400 uppercase tracking-widest">
-                STRONG AFFINITY
+                {issue.matchScore >= 75 ? "STRONG RELEVANCE" : issue.matchScore >= 50 ? "MODERATE RELEVANCE" : "LOW RELEVANCE"}
               </span>
             </div>
           </div>
@@ -171,11 +255,11 @@ export default function RecommendationExplanationPage() {
               Multidimensional Compatibility Breakdown
             </h3>
             <p className="text-xs text-gray-400 font-mono">
-              Calculated across 5 independent heuristic layers grounded in your repository history
+              Calculated across six configurable heuristic signals from public repository and issue evidence
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-4">
             {dimensions.map((dim) => (
               <div key={dim.label} className="p-4 bg-white/[0.02] border border-white/5 space-y-2 font-mono">
                 <span className="text-[10px] text-gray-400 uppercase block line-clamp-1">
@@ -198,7 +282,7 @@ export default function RecommendationExplanationPage() {
           <div className="p-3 bg-white/[0.01] border border-white/5 flex items-start gap-2.5 font-mono text-[11px] text-gray-400">
             <Info className="w-4 h-4 text-viking-steel flex-shrink-0 mt-0.5" />
             <p className="leading-relaxed">
-              <strong className="text-gray-300">Methodology Note:</strong> Match scores quantify calculated historical skill relevance, tooling overlap, and maintainer activity. They do not constitute a prediction or guarantee of pull request approval by the upstream repository maintainers.
+              <strong className="text-gray-300">Methodology Note:</strong> Match scores are weighted relevance heuristics derived from public repository evidence and issue text. They are not completion probabilities or guarantees of issue availability or pull request approval.
             </p>
           </div>
         </VikingNotchedCard>
@@ -229,7 +313,7 @@ export default function RecommendationExplanationPage() {
             {/* Skills You Have vs Skills You Need */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Skills You Have */}
-              <VikingNotchedCard variant="dark" specTag="VERIFIED IN COMMITS" className="p-5 space-y-3">
+              <VikingNotchedCard variant="dark" specTag="PUBLIC REPOSITORY EVIDENCE" className="p-5 space-y-3">
                 <span className="font-mono text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                   Skills you already have

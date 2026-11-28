@@ -108,7 +108,13 @@ export const IssueCard: React.FC<IssueCardProps> = ({
         {issue.isAssigned && (
           <div className="p-2 bg-viking-amber/10 border border-viking-amber/30 flex items-center gap-2 text-[10px] font-mono text-viking-amber">
             <ShieldAlert className="w-3.5 h-3.5 flex-shrink-0" />
-            <span>Assigned to @{issue.assignedTo || "collaborator"}. Consider verifying activity before starting.</span>
+            <span>Assigned to @{issue.assignedTo || "collaborator"}. Verify with maintainers before starting.</span>
+          </div>
+        )}
+        {issue.availability === "potentially_stale" && (
+          <div className="p-2 bg-viking-amber/10 border border-viking-amber/30 flex items-center gap-2 text-[10px] font-mono text-viking-amber">
+            <ShieldAlert className="w-3.5 h-3.5 flex-shrink-0" />
+            <span>Potentially stale: check recent maintainer activity before investing time.</span>
           </div>
         )}
 
@@ -144,8 +150,8 @@ export const IssueCard: React.FC<IssueCardProps> = ({
           </div>
           <div className="flex justify-between py-0.5 text-gray-400">
             <span>STATUS</span>
-            <span className={issue.isAssigned ? "text-viking-amber" : "text-emerald-400 font-medium"}>
-              {issue.isAssigned ? "ASSIGNED (IN REVIEW)" : "AVAILABLE (READY)"}
+            <span className={issue.isAssigned || issue.availability === "potentially_stale" ? "text-viking-amber" : "text-emerald-400 font-medium"}>
+              {issue.isAssigned ? "ASSIGNED" : issue.availability === "potentially_stale" ? "POTENTIALLY STALE" : "UNASSIGNED (VERIFY)"}
             </span>
           </div>
         </div>
