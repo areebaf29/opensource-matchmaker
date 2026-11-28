@@ -7,9 +7,10 @@ from fastapi.testclient import TestClient
 
 from app.main import (
     app, analyze_issue, classify_difficulty, score_issue, semantic_similarity,
-    GitHubService, GITHUB_RESPONSE_CACHE, ProfileAnalyzeRequest, rank_issues, annotate_similar_issues,
+    GitHubService, GITHUB_RESPONSE_CACHE, ProfileAnalyzeRequest, SkillsUpdateRequest, update_profile_skills, rank_issues, annotate_similar_issues,
 )
 from app.core.config import settings, Settings
+from app.core.database import SessionLocal, DeveloperProfileRecord, init_db
 
 def make_issue(**overrides):
     now = datetime.now(timezone.utc)
@@ -166,3 +167,15 @@ def test_blank_weight_override_uses_documented_defaults():
     weights = configured.match_weights
     assert round(sum(weights.values()), 6) == 1.0
     assert weights["skill_compatibility"] == .30
+
+
+def test_user_skill_edits_persist_after_session_reload():
+    init_db()
+    username = "skill-edit-regression"
+    with SessionLocal() as db:
+        db.merge(DeveloperProfileRecord(username=username, payload={"skills":[{"name":"python"}]}))
+        db.commit()
+        update_profile_skills(username, SkillsUpdateRequest(skills=["python", "fastapi"]), db)
+        db.expire_all()
+        saved = db.get(DeveloperProfileRecord, username)
+        assert [skill["name"] for skill in saved.payload["skills"]] == ["python", "fastapi"]
