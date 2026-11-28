@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { 
   Compass, 
   Search, 
@@ -16,20 +16,39 @@ import { Sidebar } from "@/components/layout/Sidebar";
 import { IssueCard } from "@/components/issues/IssueCard";
 import { VikingNotchedCard } from "@/components/ui/VikingNotchedCard";
 import { TechnicalCrosshair } from "@/components/ui/TechnicalCrosshair";
-import { mockIssues } from "@/lib/mockData";
+import { getRecommendations, getStoredUsername, recordFeedback } from "@/lib/api";
 import { Issue, DifficultyLevel } from "@/lib/types";
 
 export default function DiscoverPage() {
-  const [issuesList, setIssuesList] = useState<Issue[]>(mockIssues);
+  const [issuesList, setIssuesList] = useState<Issue[]>([]);
+  const [username, setUsername] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [apiError, setApiError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLanguage, setSelectedLanguage] = useState<string>("All");
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>("All");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  const [minMatchScore, setMinMatchScore] = useState<number>(70);
+  const [minMatchScore, setMinMatchScore] = useState<number>(0);
   const [showOnlyUnassigned, setShowOnlyUnassigned] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<"best" | "recent" | "difficulty" | "relevance">("best");
 
-  const languages = ["All", "TypeScript", "Rust", "Go", "Python"];
+  const languages = ["All", ...Array.from(new Set(issuesList.map((issue) => issue.language).filter((language) => language && language !== "Unknown")))];
+  useEffect(() => {
+    const activeUsername = getStoredUsername();
+    setUsername(activeUsername);
+    if (!activeUsername) {
+      setApiError("No analyzed GitHub profile is saved. Start from the homepage and complete the profile analysis.");
+      setIsLoading(false);
+      return;
+    }
+    let cancelled = false;
+    getRecommendations(activeUsername)
+      .then((items) => { if (!cancelled) setIssuesList(items); })
+      .catch((error) => { if (!cancelled) setApiError(error instanceof Error ? error.message : "Could not load live recommendations."); })
+      .finally(() => { if (!cancelled) setIsLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
   const difficulties = ["All", "Beginner", "Intermediate", "Advanced"];
   const categories = ["All", "Frontend", "Backend", "Systems", "DevOps", "AI/ML"];
 
@@ -38,7 +57,7 @@ export default function DiscoverPage() {
     setSelectedLanguage("All");
     setSelectedDifficulty("All");
     setSelectedCategory("All");
-    setMinMatchScore(70);
+    setMinMatchScore(0);
     setShowOnlyUnassigned(false);
     setSortBy("best");
   };
@@ -85,7 +104,7 @@ export default function DiscoverPage() {
           return rank[a.difficulty] - rank[b.difficulty];
         }
         if (sortBy === "recent") {
-          return a.id.localeCompare(b.id);
+          return Date.parse(b.updatedAt || "") - Date.parse(a.updatedAt || "");
         }
         return 0;
       });
@@ -281,7 +300,17 @@ export default function DiscoverPage() {
 
           {/* RIGHT: ISSUE CARDS GRID */}
           <div className="lg:col-span-8 space-y-6">
-            {filteredIssues.length === 0 ? (
+            {isLoading ? (
+              <VikingNotchedCard variant="dark" className="p-12 text-center space-y-3">
+                <h4 className="font-mono text-sm font-bold text-white uppercase">Analyzing Live Recommendations</h4>
+                <p className="text-xs text-gray-400 font-mono">Retrieving current GitHub issue status and calculating your match scores.</p>
+              </VikingNotchedCard>
+            ) : apiError ? (
+              <VikingNotchedCard variant="dark" className="p-8 space-y-3">
+                <h4 className="font-mono text-sm font-bold text-viking-crimson uppercase">Live API Unavailable</h4>
+                <p className="text-xs text-gray-300 font-mono">{apiError}</p>
+              </VikingNotchedCard>
+            ) : filteredIssues.length === 0 ? (
               <VikingNotchedCard variant="dark" className="p-12 text-center space-y-4">
                 <div className="w-10 h-10 mx-auto viking-hazard-stripe opacity-60" />
                 <h4 className="font-mono text-base font-bold text-white uppercase">
@@ -309,6 +338,11 @@ export default function DiscoverPage() {
                           i.id === id ? { ...i, savedStatus: saved ? "interested" : null } : i
                         )
                       );
+                      if (username) {
+                        void recordFeedback(username, id, saved ? "interested" : "skipped").catch(() => {
+                          setApiError("The issue was updated locally, but feedback could not be saved to the backend.");
+                        });
+                      }
                     }}
                   />
                 ))}

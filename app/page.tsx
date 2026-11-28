@@ -83,7 +83,7 @@ export default function LandingPage() {
             </h1>
 
             <p className="text-base sm:text-lg text-gray-400 max-w-xl font-normal leading-relaxed">
-              An intelligent, explainable, skill-aware recommendation platform that analyzes your commit patterns, language depth, and difficulty preferences to pair you with high-impact GitHub issues.
+              An explainable, skill-aware recommendation platform that analyzes your public repositories, detected technologies, and preferences to rank relevant open-source GitHub issues.
             </p>
 
             {/* Input Form with Viking styling */}
@@ -149,12 +149,12 @@ export default function LandingPage() {
               <div className="flex items-center gap-4 text-xs font-mono text-gray-500">
                 <span className="flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  142K+ REPOS
+                  PUBLIC GITHUB DATA
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-viking-amber" />
-                  98.2% PRECISION
+                  WEIGHTED MATCHING
                 </span>
               </div>
             </div>
@@ -167,13 +167,13 @@ export default function LandingPage() {
               <div className="flex items-center justify-between pb-2 text-[10px] font-mono text-gray-400">
                 <span className="flex items-center gap-1">
                   <span className="w-1 h-3 bg-viking-crimson inline-block" />
-                  LIVE ISSUE AFFINITY
+                  ILLUSTRATIVE MATCH PREVIEW
                 </span>
-                <span>ID: ISS-68421</span>
+                <span>SAMPLE DATA</span>
               </div>
 
               {/* High-Fidelity Match Card */}
-              <VikingNotchedCard variant="dark" specTag="98% MATCH" className="p-6 space-y-5 border-white/20 bg-viking-dark-card/90">
+              <VikingNotchedCard variant="dark" specTag="DEMO ONLY" className="p-6 space-y-5 border-white/20 bg-viking-dark-card/90">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <img
@@ -232,7 +232,7 @@ export default function LandingPage() {
                   </div>
                   <div className="flex justify-between py-0.5 text-gray-400">
                     <span>ASSIGNMENT STATUS</span>
-                    <span className="text-emerald-400">UNASSIGNED (READY)</span>
+                    <span className="text-emerald-400">SAMPLE STATUS</span>
                   </div>
                 </div>
 
@@ -264,7 +264,7 @@ export default function LandingPage() {
               Architected for Developer Compatibility.
             </h2>
             <p className="text-gray-400 text-sm leading-relaxed">
-              Standard GitHub searches dump unranked issues based on keywords. OpenSource Matchmaker analyzes multidimensional repository telemetry to guarantee high contribution success.
+              Standard GitHub searches return unranked issues. OpenSource Matchmaker combines public repository evidence, issue text, and your preferences to rank relevant opportunities without promising contribution outcomes.
             </p>
           </div>
 
@@ -275,15 +275,15 @@ export default function LandingPage() {
                 01 //
               </div>
               <h3 className="font-mono text-base font-bold text-white uppercase tracking-wide">
-                Deep Commit & Skill Profiling
+                Public Profile & Skill Signals
               </h3>
               <p className="text-xs text-gray-400 leading-relaxed">
-                We parse your public GitHub repositories, commit diffs, library imports, and architectural patterns to measure true language depth, avoiding noisy self-reported skill tags.
+                We analyze public repository languages, descriptions, topics, and available README content to identify technology signals. These signals are evidence, not proof of proficiency.
               </p>
               <div className="pt-4 flex flex-wrap gap-1.5 font-mono text-[10px]">
-                <span className="px-2 py-0.5 bg-white/5 border border-white/10 text-gray-300">AST Parsing</span>
-                <span className="px-2 py-0.5 bg-white/5 border border-white/10 text-gray-300">Commit Frequency</span>
-                <span className="px-2 py-0.5 bg-white/5 border border-white/10 text-gray-300">Dependency Graph</span>
+                <span className="px-2 py-0.5 bg-white/5 border border-white/10 text-gray-300">README Metadata</span>
+                <span className="px-2 py-0.5 bg-white/5 border border-white/10 text-gray-300">Public Commit Sample</span>
+                <span className="px-2 py-0.5 bg-white/5 border border-white/10 text-gray-300">Language Breakdown</span>
               </div>
             </VikingNotchedCard>
 
@@ -296,7 +296,7 @@ export default function LandingPage() {
                 Repository & Issue Health Scan
               </h3>
               <p className="text-xs text-gray-400 leading-relaxed">
-                Issues are evaluated against maintainer responsiveness, review turnaround time, reproduction clarity, active assignee collision, and codebase test coverage.
+                Issues are checked for current state, labels, assignees, update timestamps, comments, and description quality. Potentially stale issues are flagged for maintainer verification.
               </p>
               <div className="pt-4 flex flex-wrap gap-1.5 font-mono text-[10px]">
                 <span className="px-2 py-0.5 bg-white/5 border border-white/10 text-gray-300">Maintainer SLA</span>
@@ -331,27 +331,27 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             <div className="p-6 bg-viking-dark border border-white/10 viking-chamfer-br space-y-2">
-              <span className="font-mono text-[10px] text-gray-500 uppercase">INDEXED REPOS</span>
-              <div className="text-3xl sm:text-4xl font-mono font-black text-white">142,890</div>
-              <p className="text-[11px] text-gray-400 font-mono">Real-time telemetry sync</p>
+              <span className="font-mono text-[10px] text-gray-500 uppercase">PROFILE SCAN SCOPE</span>
+              <div className="text-3xl sm:text-4xl font-mono font-black text-white">≤ 10</div>
+              <p className="text-[11px] text-gray-400 font-mono">Bounded public repository scan</p>
             </div>
 
             <div className="p-6 bg-viking-dark border border-white/10 viking-chamfer-br space-y-2">
-              <span className="font-mono text-[10px] text-gray-500 uppercase">AVG MATCH TIME</span>
-              <div className="text-3xl sm:text-4xl font-mono font-black text-viking-crimson">&lt; 1.2s</div>
-              <p className="text-[11px] text-gray-400 font-mono">Instant skill classification</p>
+              <span className="font-mono text-[10px] text-gray-500 uppercase">ISSUE SOURCE</span>
+              <div className="text-3xl sm:text-4xl font-mono font-black text-viking-crimson">GitHub REST</div>
+              <p className="text-[11px] text-gray-400 font-mono">Current issue metadata</p>
             </div>
 
             <div className="p-6 bg-viking-dark border border-white/10 viking-chamfer-br space-y-2">
-              <span className="font-mono text-[10px] text-gray-500 uppercase">ACCURACY SCORE</span>
-              <div className="text-3xl sm:text-4xl font-mono font-black text-emerald-400">99.4%</div>
-              <p className="text-[11px] text-gray-400 font-mono">Validated developer fit</p>
+              <span className="font-mono text-[10px] text-gray-500 uppercase">RANKING METHOD</span>
+              <div className="text-3xl sm:text-4xl font-mono font-black text-emerald-400">6 signals</div>
+              <p className="text-[11px] text-gray-400 font-mono">Configurable weighted relevance</p>
             </div>
 
             <div className="p-6 bg-viking-dark border border-white/10 viking-chamfer-br space-y-2">
-              <span className="font-mono text-[10px] text-gray-500 uppercase">PR MERGE RATE</span>
-              <div className="text-3xl sm:text-4xl font-mono font-black text-viking-amber">84.7%</div>
-              <p className="text-[11px] text-gray-400 font-mono">High maintainer acceptance</p>
+              <span className="font-mono text-[10px] text-gray-500 uppercase">FEEDBACK SIGNALS</span>
+              <div className="text-3xl sm:text-4xl font-mono font-black text-viking-amber">9 types</div>
+              <p className="text-[11px] text-gray-400 font-mono">Explicit user preference feedback</p>
             </div>
           </div>
         </div>

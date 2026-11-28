@@ -20,6 +20,7 @@ import { TechnicalCrosshair } from "@/components/ui/TechnicalCrosshair";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { useToast } from "@/components/ui/Toast";
 import { DifficultyLevel } from "@/lib/types";
+import { analyzeProfile, updateSkills } from "@/lib/api";
 
 function OnboardingContent() {
   const router = useRouter();
@@ -30,6 +31,8 @@ function OnboardingContent() {
   const [username, setUsername] = useState("viking-dev");
   const [isScanning, setIsScanning] = useState(false);
   const [scanProgress, setScanProgress] = useState(0);
+  const [scanError, setScanError] = useState("");
+  const [detectedSkills, setDetectedSkills] = useState<string[]>([]);
 
   // Form selections
   const [languages, setLanguages] = useState<string[]>(["TypeScript", "Rust", "Go"]);
@@ -51,26 +54,36 @@ function OnboardingContent() {
     }
   }, [searchParams]);
 
-  // Simulate scanning step
-  const handleStartScan = () => {
+  // Fetch the real public GitHub profile and repository evidence.
+  const handleStartScan = async () => {
+    if (!username.trim()) {
+      setScanError("Enter a GitHub username before starting the analysis.");
+      return;
+    }
     setIsScanning(true);
-    setScanProgress(15);
-    const interval = setInterval(() => {
-      setScanProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setIsScanning(false);
-          setStep(2);
-          toast({
-            title: "Repository Telemetry Ingested",
-            description: `Successfully analyzed 42 public repositories for @${username}`,
-            type: "success",
-          });
-          return 100;
-        }
-        return prev + 25;
+    setScanProgress(10);
+    setScanError("");
+    try {
+      const profile = await analyzeProfile({ username: username.trim() });
+      const skills = (profile.skills || []).map((skill) => skill.name);
+      setDetectedSkills(skills);
+      const normalized = new Set(skills.map((skill) => skill.toLowerCase()));
+      const foundLanguages = availableLanguages.filter((item) => normalized.has(item.toLowerCase()));
+      const foundTechnologies = availableTechnologies.filter((item) => normalized.has(item.toLowerCase()));
+      if (foundLanguages.length) setLanguages(foundLanguages);
+      if (foundTechnologies.length) setTechnologies(foundTechnologies);
+      setScanProgress(100);
+      setStep(2);
+      toast({
+        title: "Public Repository Analysis Complete",
+        description: `Analyzed ${profile.repositories_analyzed} public repositories for @${username}.`,
+        type: "success",
       });
-    }, 400);
+    } catch (error) {
+      setScanError(error instanceof Error ? error.message : "GitHub profile analysis failed.");
+    } finally {
+      setIsScanning(false);
+    }
   };
 
   const handleToggle = (item: string, list: string[], setter: React.Dispatch<React.SetStateAction<string[]>>) => {
@@ -81,13 +94,32 @@ function OnboardingContent() {
     }
   };
 
-  const handleFinish = () => {
-    toast({
-      title: "Profile Configured",
-      description: "Matchmaker engine initialized with your custom developer profile.",
-      type: "success",
-    });
-    router.push("/dashboard");
+  const handleFinish = async () => {
+    try {
+      const profile = await analyzeProfile({
+        username: username.trim(),
+        self_declared_skills: [...languages, ...technologies],
+        preferred_difficulty: difficulty.toLowerCase() as "beginner" | "intermediate" | "advanced",
+        preferred_languages: languages,
+        interests: [...contributionAreas, ...repoTypes, ...labels],
+      });
+      await updateSkills(username.trim(), [...languages, ...technologies]);
+      window.localStorage.setItem("matchmaker.username", username.trim());
+      window.localStorage.setItem("matchmaker.profile", JSON.stringify(profile));
+      window.localStorage.setItem("matchmaker.availabilityHours", String(availabilityHours));
+      toast({
+        title: "Profile Saved",
+        description: "Your verified skills and recommendation preferences are ready.",
+        type: "success",
+      });
+      router.push("/discover");
+    } catch (error) {
+      toast({
+        title: "Profile Could Not Be Saved",
+        description: error instanceof Error ? error.message : "The backend request failed.",
+        type: "error",
+      });
+    }
   };
 
   const availableLanguages = ["TypeScript", "JavaScript", "Rust", "Go", "Python", "C++", "Java", "Ruby", "Swift", "Kotlin"];
@@ -138,7 +170,7 @@ function OnboardingContent() {
                 1. Connect Your GitHub Identity
               </h3>
               <p className="text-xs text-gray-400 leading-relaxed">
-                Enter your GitHub handle. We will inspect your public repository commits, pull request history, and package configurations.
+                Enter your GitHub handle. We will inspect public repository metadata, language breakdowns, available README content, and a bounded sample of public authored commits.
               </p>
             </div>
 
@@ -200,10 +232,23 @@ function OnboardingContent() {
                 2. Verify Detected Skills & Tech
               </h3>
               <p className="text-xs text-gray-400 leading-relaxed">
-                Review automatically detected programming languages and frameworks. Toggle to refine your match profile.
+                Review skills inferred from your public repositories and choose the skills you want the recommendation engine to use.
               </p>
             </div>
 
+            {scanError && (
+              <p className="text-xs font-mono text-viking-crimson">{scanError}</p>
+            )}
+            {detectedSkills.length > 0 && (
+              <div className="p-3 bg-white/[0.02] border border-white/10 space-y-2">
+                <p className="font-mono text-[10px] text-viking-amber uppercase">Detected public repository skills</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {detectedSkills.map((skill) => (
+                    <span key={skill} className="px-2 py-1 text-[10px] font-mono border border-white/10 text-gray-300">{skill}</span>
+                  ))}
+                </div>
+              </div>
+            )}
             {/* Languages */}
             <div className="space-y-3">
               <label className="font-mono text-xs text-gray-300 uppercase block">

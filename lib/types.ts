@@ -4,6 +4,7 @@ export interface MatchScoreBreakdown {
   overall: number; // 0 - 100
   skillCompatibility: number;
   technologyCompatibility: number;
+  semanticRelevance?: number;
   experienceCompatibility: number;
   difficultyCompatibility: number;
   interestCompatibility: number;
@@ -35,6 +36,8 @@ export interface Issue {
   githubUrl: string;
   savedStatus?: "interested" | "attempted" | "completed" | "skipped" | null;
   savedAt?: string;
+  updatedAt?: string;
+  availability?: string;
   category: "Frontend" | "Backend" | "DevOps" | "AI/ML" | "Systems" | "Mobile";
 }
 
