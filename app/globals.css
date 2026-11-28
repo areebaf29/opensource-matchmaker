@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #0D0F14;
+  --foreground: #F3F4F6;
+  --panel-bg: #141720;
+  --panel-border: #222736;
+  --accent-crimson: #E53535;
+  --accent-amber: #D97706;
+  --accent-cyan: #0284C7;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Viking KRAN Structural Blueprint Pattern */
+.viking-grid-bg {
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.viking-dot-bg {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Viking Shield / Crane Hook Warning Stripes */
+.viking-hazard-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    #DC2626,
+    #DC2626 10px,
+    #F4F4F6 10px,
+    #F4F4F6 20px
+  );
+}
+
+.viking-hazard-stripe-subtle {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(220, 38, 38, 0.6),
+    rgba(220, 38, 38, 0.6) 8px,
+    rgba(255, 255, 255, 0.08) 8px,
+    rgba(255, 255, 255, 0.08) 16px
+  );
+}
+
+/* Viking Beveled Chamfer Polygon Corners (referencing counterweight & logo notches) */
+.viking-chamfer-br {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+}
+
+.viking-chamfer-tl-br {
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+
+.viking-shield-clip {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), 50% 100%, 0 calc(100% - 18px));
+}
+
+/* Custom precision scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0D12;
+}
+::-webkit-scrollbar-thumb {
+  background: #252A38;
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #DC2626;
+}
