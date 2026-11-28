@@ -9,6 +9,8 @@ cd backend
 py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+# Optional transformer embeddings (large PyTorch install):
+# pip install -r requirements-ml.txt
 Copy-Item .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
