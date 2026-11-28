@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     github_max_retries: int = 3
     issue_stale_days: int = 120
     profile_repository_limit: int = 10
-    enable_embeddings: bool = True
+    enable_embeddings: bool = False
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     match_weights_json: str | None = None
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
