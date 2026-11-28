@@ -55,7 +55,7 @@ npm run dev     # http://localhost:3000
 npm run build   # production build
 ```
 
-For the backend, follow [backend/README.md](backend/README.md). Copy `.env.local.example` to `.env.local` for the Next.js API base URL; configure any GitHub token only in `backend/.env`.
+For the backend, follow [backend/README.md](backend/README.md). Copy `.env.local.example` to `.env.local` for the Next.js API base URL; configure any GitHub token only in `backend/.env`. The backend defaults to TF-IDF semantic matching; transformer embeddings are an optional install via `backend/requirements-ml.txt`.
 
 Checked with `npm ci`, `tsc --noEmit` and `next build` on Node 22. The build succeeds and prerenders all pages.
 
