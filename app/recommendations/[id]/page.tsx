@@ -80,6 +80,18 @@ export default function RecommendationExplanationPage() {
     if (!issue) return;
     const nextSaved = !isSaved;
     setIsSaved(nextSaved);
+    try {
+      const cached = window.sessionStorage.getItem("matchmaker.recommendations");
+      const items: Issue[] = cached ? JSON.parse(cached) : [];
+      const updated = items.map((item) =>
+        item.id === issue.id
+          ? { ...item, savedStatus: nextSaved ? "interested" as const : null }
+          : item
+      );
+      window.sessionStorage.setItem("matchmaker.recommendations", JSON.stringify(updated));
+    } catch {
+      // Persisted backend feedback remains the source of truth if the session cache is unavailable.
+    }
     const activeUsername = getStoredUsername();
     if (activeUsername) {
       void recordFeedback(activeUsername, issue.id, nextSaved ? "interested" : "skipped").catch(() => {
