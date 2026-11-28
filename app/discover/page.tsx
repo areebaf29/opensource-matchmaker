@@ -24,6 +24,7 @@ export default function DiscoverPage() {
   const [username, setUsername] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [apiError, setApiError] = useState("");
+  const [feedbackError, setFeedbackError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLanguage, setSelectedLanguage] = useState<string>("All");
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>("All");
@@ -300,6 +301,11 @@ export default function DiscoverPage() {
 
           {/* RIGHT: ISSUE CARDS GRID */}
           <div className="lg:col-span-8 space-y-6">
+            {feedbackError && (
+              <p className="p-3 border border-viking-amber/30 bg-viking-amber/10 text-xs font-mono text-viking-amber">
+                {feedbackError}
+              </p>
+            )}
             {isLoading ? (
               <VikingNotchedCard variant="dark" className="p-12 text-center space-y-3">
                 <h4 className="font-mono text-sm font-bold text-white uppercase">Analyzing Live Recommendations</h4>
@@ -340,7 +346,7 @@ export default function DiscoverPage() {
                       );
                       if (username) {
                         void recordFeedback(username, id, saved ? "interested" : "skipped").catch(() => {
-                          setApiError("The issue was updated locally, but feedback could not be saved to the backend.");
+                          setFeedbackError("The issue was updated locally, but feedback could not be saved to the backend.");
                         });
                       }
                     }}
