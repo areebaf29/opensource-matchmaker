@@ -136,8 +136,17 @@ async def recommendations(username: str,limit: int=Query(20,ge=1,le=100),db: Ses
     except GitHubAPIError as exc: raise HTTPException(502,detail=str(exc))
     finally: await gh.close()
     issues = annotate_similar_issues(issues)
-    feedback_rows=db.query(FeedbackRecord).filter(FeedbackRecord.username==username).all()
-    feedback_by_issue={r.issue_id:{"feedback":r.feedback} for r in feedback_rows}
+    feedback_rows = (
+        db.query(FeedbackRecord)
+        .filter(FeedbackRecord.username == username)
+        .order_by(FeedbackRecord.id.desc())
+        .all()
+    )
+    feedback_by_issue = {}
+    for feedback_row in feedback_rows:
+        feedback_by_issue.setdefault(
+            feedback_row.issue_id, {"feedback": feedback_row.feedback}
+        )
     ranked = rank_issues(record.payload, issues, feedback_by_issue, limit)
     for item in ranked:
         item["explanation"] = explain(record.payload, item, item)
