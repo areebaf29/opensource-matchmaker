@@ -178,7 +178,13 @@ export default function RecommendationExplanationPage() {
                   #{issue.issueNumber}
                 </span>
                 <StatusPill
-                  label={issue.isAssigned ? "ASSIGNED" : "UNASSIGNED — VERIFY"}
+                  label={
+                    issue.isAssigned
+                      ? "ASSIGNED"
+                      : issue.availability === "potentially_stale"
+                        ? "POTENTIALLY STALE"
+                        : "UNASSIGNED — VERIFY"
+                  }
                   variant="warning"
                   size="sm"
                 />
@@ -213,7 +219,7 @@ export default function RecommendationExplanationPage() {
                 {issue.matchScore}%
               </div>
               <span className="font-mono text-[9px] text-emerald-400 uppercase tracking-widest">
-                STRONG AFFINITY
+                {issue.matchScore >= 75 ? "STRONG RELEVANCE" : issue.matchScore >= 50 ? "MODERATE RELEVANCE" : "LOW RELEVANCE"}
               </span>
             </div>
           </div>
