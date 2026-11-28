@@ -43,7 +43,7 @@ The `phase-2/backend-foundation` branch adds a FastAPI backend and connects the 
 
 ## Tech stack
 
-Frontend: Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Recharts, lucide-react. Backend: Python 3.11+, FastAPI, Pydantic, SQLAlchemy, HTTPX, scikit-learn, Sentence Transformers, NumPy and Pandas.
+Frontend: Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Recharts, lucide-react. Backend: Python 3.11+, FastAPI, Pydantic, SQLAlchemy, HTTPX, scikit-learn, NumPy and Pandas. Sentence Transformers is an optional ML extra.
 
 ## Run it
 
