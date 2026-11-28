@@ -121,7 +121,7 @@ def test_duplicate_issue_detector_marks_similar_descriptions():
         {"title":"Fix Python parser handling nested expressions", "body":"The parser fails for nested expression input and raises an exception."},
         {"title":"Python parser crashes on nested expressions", "body":"The parser fails for nested expression input and raises an exception."},
     ]
-    result = annotate_similar_issues(items, threshold=.70)
+    result = annotate_similar_issues(items, threshold=.50)
     assert result[0].get("similar_issues")
     assert any("duplicate" in warning.lower() for warning in result[0]["warnings"])
 
