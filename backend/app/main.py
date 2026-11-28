@@ -149,6 +149,8 @@ async def recommendations(username: str,limit: int=Query(20,ge=1,le=100),db: Ses
         )
     ranked = rank_issues(record.payload, issues, feedback_by_issue, limit)
     for item in ranked:
+        latest_feedback = feedback_by_issue.get(item["issue_id"], {})
+        item["feedback_status"] = latest_feedback.get("feedback")
         item["explanation"] = explain(record.payload, item, item)
     return {"username":username,"items":ranked[:limit],"count":min(len(ranked),limit),
       "scoring_note":"Configurable heuristic relevance; not a completion or merge probability."}
