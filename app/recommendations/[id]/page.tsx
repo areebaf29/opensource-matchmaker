@@ -25,26 +25,51 @@ import { VikingShieldBadge } from "@/components/ui/VikingShieldBadge";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { TechnicalCrosshair } from "@/components/ui/TechnicalCrosshair";
 import { Issue } from "@/lib/types";
-import { getStoredUsername, recordFeedback } from "@/lib/api";
+import { getStoredUsername, getRecommendations, recordFeedback } from "@/lib/api";
 import { useToast } from "@/components/ui/Toast";
 
 export default function RecommendationExplanationPage() {
   const params = useParams();
-  const router = useRouter();
   const { toast } = useToast();
 
   const id = params?.id as string;
   const [issue, setIssue] = useState<Issue | null>(null);
   const [isSaved, setIsSaved] = useState(false);
+  const [isLoadingIssue, setIsLoadingIssue] = useState(true);
 
   useEffect(() => {
-    try {
-      const cached = window.sessionStorage.getItem("matchmaker.recommendations");
-      const items: Issue[] = cached ? JSON.parse(cached) : [];
-      setIssue(items.find((item) => item.id === id) || null);
-    } catch {
-      setIssue(null);
+    let cancelled = false;
+
+    async function loadIssue() {
+      setIsLoadingIssue(true);
+      try {
+        const cached = window.sessionStorage.getItem("matchmaker.recommendations");
+        const cachedItems: Issue[] = cached ? JSON.parse(cached) : [];
+        const cachedIssue = cachedItems.find((item) => item.id === id);
+
+        if (cachedIssue) {
+          if (!cancelled) setIssue(cachedIssue);
+          return;
+        }
+
+        const username = getStoredUsername();
+        if (!username) {
+          if (!cancelled) setIssue(null);
+          return;
+        }
+
+        const refreshedItems = await getRecommendations(username);
+        const refreshedIssue = refreshedItems.find((item) => item.id === id);
+        if (!cancelled) setIssue(refreshedIssue || null);
+      } catch {
+        if (!cancelled) setIssue(null);
+      } finally {
+        if (!cancelled) setIsLoadingIssue(false);
+      }
     }
+
+    void loadIssue();
+    return () => { cancelled = true; };
   }, [id]);
 
   useEffect(() => {
@@ -72,8 +97,14 @@ export default function RecommendationExplanationPage() {
     return (
       <div className="flex-1 flex items-center justify-center bg-viking-dark p-8">
         <div className="max-w-lg text-center space-y-4">
-          <h1 className="font-mono text-lg font-bold text-white uppercase">Live Issue Details Not Loaded</h1>
-          <p className="text-sm text-gray-400">Return to Discover and open an issue from the current backend recommendation results.</p>
+          <h1 className="font-mono text-lg font-bold text-white uppercase">
+            {isLoadingIssue ? "Loading Live Issue Details" : "Issue Not Found"}
+          </h1>
+          <p className="text-sm text-gray-400">
+            {isLoadingIssue
+              ? "Checking the current recommendation results from the backend."
+              : "This issue is no longer in the current recommendation results. Return to Discover and refresh your matches."}
+          </p>
           <Link href="/discover" className="inline-flex px-4 py-2 bg-viking-crimson text-white font-mono text-xs uppercase">Back to Discover</Link>
         </div>
       </div>
