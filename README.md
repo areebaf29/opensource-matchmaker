@@ -41,6 +41,7 @@ Needs Node.js 18 or newer.
 npm install
 npm run dev     # http://localhost:3000
 npm run build   # production build
+npm test        # 11 unit tests for the helpers in lib/
 ```
 
 Checked with `npm ci`, `tsc --noEmit` and `next build` on Node 22. The build succeeds and prerenders all pages.
