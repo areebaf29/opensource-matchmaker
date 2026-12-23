@@ -27,7 +27,13 @@ describe("formatNumber", () => {
   it("switches to K at exactly a thousand", () => {
     expect(formatNumber(1000)).toBe("1.0K");
     expect(formatNumber(1500)).toBe("1.5K");
-    expect(formatNumber(999999)).toBe("1000.0K");
+    expect(formatNumber(999949)).toBe("999.9K");
+  });
+
+  it("promotes to M instead of printing 1000.0K", () => {
+    // 999_999 used to render as "1000.0K".
+    expect(formatNumber(999999)).toBe("1.0M");
+    expect(formatNumber(999950)).toBe("1.0M");
   });
 
   it("switches to M at exactly a million", () => {
